@@ -14,7 +14,8 @@ An end-to-end data analytics portfolio project built from a mentor-provided Exce
 - **Inventory intelligence:** out-of-stock/understock monitoring and calculated reorder-gap suggestions (`max(reorder level - stock, 0)`).
 - **Supplier performance:** delayed-order counts, delay rate and average shipping time.
 - **Product profitability:** top products by units sold and profit.
-- **Demand outlook:** six-month linear trend extrapolation from monthly historical sales. This is exploratory, not a validated ML model.
+- **Demand prediction:** six-month seasonal estimate using the previous-year monthly pattern and recent six-month demand trend; shorter histories use a clearly labelled linear-trend fallback.
+- **Improvement suggestions:** prioritized, rule-based actions based on stockout, understock, overstock and supplier-delay metrics in the selected data.
 - **Power BI:** original `.pbix` report supplied with the project is included under repository root.
 - **SQL practice:** sample business analysis queries in `analysis_queries.sql`.
 
@@ -62,7 +63,7 @@ These are dataset summaries, not claims about a real company's live operations. 
 ## Important analytical limitations
 
 - The source has a `Delayed`/`On Time` label but no promised delivery date; the app does not calculate lateness against an SLA.
-- The demand outlook is a simple linear extrapolation of 24 months of monthly sales, not a validated predictive ML model.
+- Demand predictions are planning estimates based on historical monthly patterns and recent trend. They are not guaranteed sales or a validated machine-learning model.
 
 ## Project files
 
