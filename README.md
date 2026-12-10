@@ -10,12 +10,12 @@ An end-to-end data analytics portfolio project built from a mentor-provided Exce
 - **Product profitability:** top products by units sold and profit.
 - **Demand outlook:** six-month linear trend extrapolation from monthly historical sales. This is exploratory, not a validated ML model.
 - **AI Supply Chain Copilot:** dataset-grounded Q&A and generated business insights using Gemini when `GEMINI_API_KEY` is configured. Without a key, a transparent rule-based dataset assistant handles common metric questions.
-- **Power BI:** original `.pbix` report supplied with the project is included under `reports/`.
-- **SQL practice:** sample business analysis queries in `sql/analysis_queries.sql`.
+- **Power BI:** original `.pbix` report supplied with the project is included under repository root.
+- **SQL practice:** sample business analysis queries in `analysis_queries.sql`.
 
 ## Dataset
 
-`data/supply_chain_inventory.xlsx` is the original `.xlsx` dataset. The app reads the Excel workbook directly; it is not converted to CSV. Main source sheet: `supply_chain_inventory_dataset_`.
+`supply_chain_inventory.xlsx` is the original `.xlsx` dataset. The app reads the Excel workbook directly; it is not converted to CSV. Main source sheet: `supply_chain_inventory_dataset_`.
 
 The source contains 15,000 rows and 18 columns. It includes product, supplier, order/delivery date, stock, reorder level, units sold, costs/prices, warehouse, shipping duration, revenue, profit, inventory status, delivery status and movement.
 
@@ -73,16 +73,22 @@ These are dataset summaries, not claims about a real company's live operations. 
 
 ## Project files
 
+The files are currently stored in the repository root:
+
 ```text
 app.py
-src/analytics.py
-src/ai_assistant.py
-data/supply_chain_inventory.xlsx
-docs/mentor_project_brief.docx
-reports/Supply_Chain_Inventory_Dashboard.pbix
-sql/analysis_queries.sql
-tests/test_analytics.py
+analytics.py
+ai_assistant.py
+supply_chain_inventory.xlsx
+Supply_Chain_Inventory_Dashboard.pbix
+mentor_project_brief.docx
+analysis_queries.sql
+test_analytics.py
 requirements.txt
+Procfile
+.env.example
+.gitignore
+README.md
 ```
 
 ## Tech stack
