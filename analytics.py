@@ -87,6 +87,11 @@ def build_business_context(df: pd.DataFrame) -> dict:
         "kpis": k,
         "highest_delay_supplier": supplier.iloc[0].to_dict() if len(supplier) else {},
         "top_profit_products": product[["Product_Name", "Profit", "Units_Sold"]].head(5).to_dict("records"),
+        "top_sales_products": (df.groupby("Product_Name", as_index=False)
+                               .agg(Revenue=("Revenue", "sum"), Units_Sold=("Units_Sold", "sum"))
+                               .sort_values("Revenue", ascending=False)
+                               .head(5).to_dict("records")),
+        "top_delay_suppliers": supplier.head(5)[["Supplier_Name", "Delay_Rate", "Delayed_Orders", "Orders"]].to_dict("records"),
         "inventory_status_counts": df["Inventory_Status"].value_counts().to_dict(),
         "movement_counts": df["Movement"].value_counts().to_dict(),
         "warehouse_delay_counts": df.groupby("Warehouse_Location")["Delivery_Status"].apply(lambda s: int((s == "Delayed").sum())).to_dict(),
