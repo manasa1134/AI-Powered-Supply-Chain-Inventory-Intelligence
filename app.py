@@ -7,7 +7,7 @@ import plotly.graph_objects as go
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
-from analytics import load_data, filter_data, calculate_kpis, supplier_summary, inventory_summary, monthly_demand_forecast
+from analytics import load_data, filter_data, calculate_kpis, supplier_summary, inventory_summary, monthly_demand_forecast, improvement_recommendations
 
 st.set_page_config(page_title="Supply Chain Inventory Intelligence", page_icon="📦", layout="wide")
 st.markdown("""<style>
@@ -131,7 +131,8 @@ with tabs[2]:
     st.info("The source dataset supplies a Delayed/On Time label and shipping duration. It does not include a promised delivery date, so this dashboard does not calculate lateness against a contractual due date.")
 
 with tabs[3]:
-    st.subheader("Exploratory demand outlook")
+    st.subheader("6-month demand prediction")
+    st.caption("Seasonal demand estimate using the previous-year monthly pattern and recent six-month trend.")
     forecast = monthly_demand_forecast(filtered,6)
     hist = filtered.set_index("Order_Date").resample("MS").Units_Sold.sum().reset_index()
     if not forecast.empty:
@@ -149,7 +150,7 @@ with tabs[3]:
             hovertemplate="%{x|%b %Y}<br>Actual units: %{y:,.0f}<extra></extra>"
         ))
         fig.add_trace(go.Scatter(
-            x=fc["Month"], y=fc["Units"], name="Trend projection (not actual)",
+            x=fc["Month"], y=fc["Units"], name="Predicted demand (future estimate)",
             mode="lines",
             line=dict(color="#D97706", width=3, dash="dash"),
             hovertemplate="%{x|%b %Y}<br>Projected units: %{y:,.0f}<extra></extra>"
@@ -161,18 +162,29 @@ with tabs[3]:
             annotation_position="top"
         )
         fig.update_layout(
-            title="Monthly units sold: actual history vs. exploratory projection",
+            title="Monthly units sold: actual history vs. 6-month demand prediction",
             xaxis_title="Month", yaxis_title="Units sold",
             legend_title="Series", hovermode="x unified",
             margin=dict(l=15, r=20, t=65, b=15)
         )
         fig.update_yaxes(rangemode="tozero", tickformat=",")
         st.plotly_chart(fig, use_container_width=True)
-        st.caption("Blue solid line = recorded sales. Amber dashed line = simple trend estimate for future months; it is not observed sales or a validated ML forecast.")
+        st.caption("Blue solid line = actual recorded sales. Amber dashed line = predicted future demand. Predictions are estimates based on historical patterns, not guaranteed sales.")
         st.dataframe(fc[["Month","Units"]].rename(columns={"Units":"Projected Units"}).round(0),use_container_width=True,hide_index=True)
-        st.warning("Planning note: this is a simple linear trend extrapolation from historical monthly sales, not a validated machine-learning forecast. Treat it as an indicative scenario, not a committed demand plan.")
+        recent_six_total = float(hist.tail(6)["Units"].sum())
+        predicted_six_total = float(fc["Units"].sum())
+        if recent_six_total > 0:
+            change_pct = (predicted_six_total - recent_six_total) / recent_six_total * 100
+            st.metric("Predicted units for next 6 months", f"{predicted_six_total:,.0f}", f"{change_pct:+.1f}% vs. previous 6 months")
+        st.info(f"Forecast method: {forecast['Forecast_Method'].iloc[0]}. Use this estimate for planning and review it when new monthly data is available.")
     else:
-        st.info("Not enough monthly history for a trend projection.")
+        st.info("Not enough monthly history for a demand prediction.")
+
+    st.divider()
+    st.subheader("Improvement suggestions")
+    st.caption("Prioritized actions generated from the selected dataset records and supplier performance. These are rule-based recommendations, not AI-generated advice.")
+    recommendations = improvement_recommendations(filtered)
+    st.dataframe(recommendations, use_container_width=True, hide_index=True)
 
 with tabs[4]:
     st.subheader("Filtered source data")
