@@ -6,7 +6,7 @@
 
 The interactive dashboard is hosted on Streamlit Community Cloud.
 
-An end-to-end data analytics portfolio project built from a mentor-provided Excel dataset containing 15,000 supply-chain records. It combines an interactive Streamlit dashboard, inventory and supplier analytics, an exploratory demand trend projection, and interactive supply-chain analytics and an exploratory demand trend projection.
+An end-to-end data analytics portfolio project built from a mentor-provided Excel dataset containing 15,000 supply-chain records. It combines an interactive Streamlit dashboard, inventory and supplier analytics, and an exploratory demand trend projection.
 
 ## Features
 
@@ -43,7 +43,6 @@ streamlit run app.py
 1. Push this repository to GitHub.
 2. In Streamlit Community Cloud, create an app from the repository.
 3. Set the main file path to `app.py`.
-4. Add the optional `GEMINI_API_KEY` secret as described above.
 
 ## Validated source-data checks
 
@@ -64,7 +63,6 @@ These are dataset summaries, not claims about a real company's live operations. 
 
 - The source has a `Delayed`/`On Time` label but no promised delivery date; the app does not calculate lateness against an SLA.
 - The demand outlook is a simple linear extrapolation of 24 months of monthly sales, not a validated predictive ML model.
-- GenAI answers are constrained to calculated context supplied by the selected dashboard filters. Verify operational decisions with source systems before acting.
 
 ## Project files
 
