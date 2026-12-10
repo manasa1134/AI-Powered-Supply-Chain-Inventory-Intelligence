@@ -1,6 +1,6 @@
 from __future__ import annotations
 import json, os
-from .analytics import build_business_context
+from analytics import build_business_context
 
 
 def local_answer(question: str, context: dict) -> str:
