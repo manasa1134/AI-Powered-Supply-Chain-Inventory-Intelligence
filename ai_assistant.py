@@ -53,7 +53,7 @@ def local_answer(question: str, context: dict) -> str:
             "and work with high-delay suppliers on root-cause reviews and delivery commitments. These are recommendations, not proven causal findings."
         )
     if parts:
-        return "\\n\\n".join(parts) + "\\n\\nThese figures reflect the current dashboard filters and are calculated from the uploaded dataset. This is the dataset fallback, not a Gemini-generated response."
+        return "\n\n".join(parts) + "\n\nThese figures reflect the current dashboard filters and are calculated from the uploaded dataset. This is the dataset fallback, not a Gemini-generated response."
     return (
         "I can answer questions about revenue, profit, top products by sales, inventory status, reorder priorities, "
         "supplier delays and shipping time. Gemini GenAI is unavailable, so this response uses calculated dataset metrics."
@@ -82,7 +82,7 @@ def answer_question(question: str, df, api_key: str | None = None, model: str = 
         return response.text, "Gemini GenAI"
     except Exception as exc:
         return (
-            f"Gemini connection failed: {_safe_error(exc, key)}\\n\\n"
+            f"Gemini connection failed: {_safe_error(exc, key)}\n\n"
             f"{local_answer(question, context)}",
             "Dataset assistant fallback (Gemini error shown above)"
         )
@@ -93,15 +93,15 @@ def generate_insights(df, api_key: str | None = None) -> tuple[str, str]:
     key = (api_key or os.getenv("GEMINI_API_KEY") or "").strip()
     if not key:
         k = context["kpis"]
-        return (f"- Delayed deliveries: {k['delayed']:,} ({k['delay_rate']:.1f}%).\\n"
-                f"- Inventory exceptions: {k['out_of_stock'] + k['understock']:,} out-of-stock/understock records.\\n"
-                f"- Average shipping time: {k['avg_shipping_days']:.2f} days.\\n"
+        return (f"- Delayed deliveries: {k['delayed']:,} ({k['delay_rate']:.1f}%).\n"
+                f"- Inventory exceptions: {k['out_of_stock'] + k['understock']:,} out-of-stock/understock records.\n"
+                f"- Average shipping time: {k['avg_shipping_days']:.2f} days.\n"
                 "These are descriptive findings, not causal conclusions."), "Calculated insights (GenAI key not configured)"
     try:
         from google import genai
         client = genai.Client(api_key=key)
-        prompt = "Create 4 concise evidence-based supply-chain insights and 3 practical actions using only this JSON. Never infer causation. State data limitations.\\n" + json.dumps(context, default=str)
+        prompt = "Create 4 concise evidence-based supply-chain insights and 3 practical actions using only this JSON. Never infer causation. State data limitations.\n" + json.dumps(context, default=str)
         response = client.models.generate_content(model="gemini-2.5-flash", contents=prompt)
         return response.text or "No insight returned.", "Gemini GenAI"
     except Exception as exc:
-        return f"GenAI unavailable: {_safe_error(exc, key)}\\nCalculated insights remain available.", "Calculated insights fallback"
+        return f"GenAI unavailable: {_safe_error(exc, key)}\nCalculated insights remain available.", "Calculated insights fallback"
