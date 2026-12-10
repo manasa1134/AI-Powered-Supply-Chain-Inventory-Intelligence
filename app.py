@@ -37,8 +37,14 @@ with st.sidebar:
     warehouses = st.multiselect("Warehouse", sorted(raw.Warehouse_Location.dropna().unique()))
     st.divider()
     st.subheader("GenAI configuration")
-    api_key = st.text_input("Gemini API key (optional)", type="password", help="Not stored. Alternatively set GEMINI_API_KEY in Streamlit Secrets.")
-    st.caption("Without a key, calculated data answers remain available; free-form GenAI is disabled.")
+    try:
+        api_key = st.secrets.get("GEMINI_API_KEY", "")
+    except Exception:
+        api_key = ""
+    if api_key:
+        st.success("Gemini GenAI is configured.")
+    else:
+        st.info("Add GEMINI_API_KEY in Manage app → Settings → Secrets to enable free-form GenAI. Dataset-based answers work without a key.")
 
 if isinstance(date_range, tuple) and len(date_range) == 2:
     start_date, end_date = date_range
@@ -99,9 +105,38 @@ with tabs[2]:
     ss = supplier_summary(filtered)
     c1,c2 = st.columns(2)
     with c1:
-        st.plotly_chart(px.bar(ss.sort_values("Delay_Rate"),x="Delay_Rate",y="Supplier_Name",orientation="h",labels={"Delay_Rate":"Delayed orders (%)"}),use_container_width=True)
+        delay_fig = px.bar(
+            ss.sort_values("Delay_Rate"),
+            x="Delay_Rate", y="Supplier_Name", orientation="h",
+            text="Delay_Rate",
+            labels={"Delay_Rate":"Delayed orders (%)","Supplier_Name":"Supplier"}
+        )
+        delay_fig.update_traces(
+            texttemplate="%{x:.1f}%", textposition="outside",
+            cliponaxis=False, marker_color="#2878C8"
+        )
+        delay_fig.update_layout(
+            xaxis_title="Delayed orders (%)", yaxis_title="",
+            margin=dict(l=10,r=45,t=20,b=10)
+        )
+        st.plotly_chart(delay_fig,use_container_width=True)
+
     with c2:
-        st.plotly_chart(px.scatter(ss,x="Average_Shipping_Days",y="Delay_Rate",size="Orders",color="Supplier_Name",hover_data=["Delayed_Orders","Profit"]),use_container_width=True)
+        shipping_fig = px.bar(
+            ss.sort_values("Average_Shipping_Days"),
+            x="Average_Shipping_Days", y="Supplier_Name", orientation="h",
+            text="Average_Shipping_Days",
+            labels={"Average_Shipping_Days":"Average shipping time (days)","Supplier_Name":"Supplier"}
+        )
+        shipping_fig.update_traces(
+            texttemplate="%{x:.2f} days", textposition="outside",
+            cliponaxis=False, marker_color="#18A999"
+        )
+        shipping_fig.update_layout(
+            xaxis_title="Average shipping time (days)", yaxis_title="",
+            margin=dict(l=10,r=55,t=20,b=10)
+        )
+        st.plotly_chart(shipping_fig,use_container_width=True)
     st.dataframe(ss.round(2),use_container_width=True,hide_index=True)
     st.info("The source dataset supplies a Delayed/On Time label and shipping duration. It does not include a promised delivery date, so this dashboard does not calculate lateness against a contractual due date.")
 
