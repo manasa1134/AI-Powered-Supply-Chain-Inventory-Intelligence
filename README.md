@@ -1,5 +1,11 @@
 # AI-Powered Supply Chain & Inventory Intelligence
 
+## Live Dashboard
+
+**[Open the deployed Streamlit application](https://ai-powered-supply-chain-inventory-intelligence-u6mp3hwvdjtv29a.streamlit.app/)**
+
+The interactive dashboard is hosted on Streamlit Community Cloud.
+
 An end-to-end data analytics portfolio project built from a mentor-provided Excel dataset containing 15,000 supply-chain records. It combines an interactive Streamlit dashboard, inventory and supplier analytics, an exploratory demand trend projection, and an optional Gemini-powered GenAI business analyst.
 
 ## Features
@@ -44,6 +50,8 @@ GEMINI_API_KEY = "your_api_key_here"
 Never commit API keys or `.streamlit/secrets.toml` to GitHub. The app continues to provide calculated dashboard metrics and rule-based answers without a key.
 
 ## Deploy on Streamlit Community Cloud
+
+**Live app:** [https://ai-powered-supply-chain-inventory-intelligence-u6mp3hwvdjtv29a.streamlit.app/](https://ai-powered-supply-chain-inventory-intelligence-u6mp3hwvdjtv29a.streamlit.app/)
 
 1. Push this repository to GitHub.
 2. In Streamlit Community Cloud, create an app from the repository.
