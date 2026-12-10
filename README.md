@@ -1,45 +1,90 @@
 # AI-Powered Supply Chain & Inventory Intelligence
 
-An interactive analytics project for understanding inventory movement, sales performance, supplier reliability, and delivery operations. It combines a structured dataset, a Power BI report, and a Python dashboard with an optional AI business assistant.
-
-## Project Overview
-The dashboard helps explore which products and categories contribute most to revenue and profit, where inventory levels are running low, which suppliers or regions need attention, how often deliveries are delayed, and what actions could improve stock availability.
+An end-to-end data analytics portfolio project built from a mentor-provided Excel dataset containing 15,000 supply-chain records. It combines an interactive Streamlit dashboard, inventory and supplier analytics, an exploratory demand trend projection, and an optional Gemini-powered GenAI business analyst.
 
 ## Features
-- Interactive dashboard for sales, profit, inventory, and delivery metrics.
-- Dataset-based Q&A that answers questions using calculated results from the project data.
-- Optional Gemini-powered business summaries and recommendations.
-- Inventory insights, including low-stock indicators and reorder-related analysis.
-- Power BI report for further exploration.
-- SQL examples for common supply chain analysis tasks.
 
-## Project Structure
-- app.py — Streamlit dashboard
-- data/ — Excel dataset
-- docs/ — Project brief
-- reports/ — Power BI report
-- sql/ — Analysis queries
-- src/ — Analytics and AI assistant modules
-- tests/ — Analytics tests
-- requirements.txt — Python dependencies
+- **Interactive dashboard:** date, category, supplier and warehouse filters; revenue, profit, units sold, delivery delay and shipping KPIs.
+- **Inventory intelligence:** out-of-stock/understock monitoring and calculated reorder-gap suggestions (`max(reorder level - stock, 0)`).
+- **Supplier performance:** delayed-order counts, delay rate and average shipping time.
+- **Product profitability:** top products by units sold and profit.
+- **Demand outlook:** six-month linear trend extrapolation from monthly historical sales. This is exploratory, not a validated ML model.
+- **AI Supply Chain Copilot:** dataset-grounded Q&A and generated business insights using Gemini when `GEMINI_API_KEY` is configured. Without a key, a transparent rule-based dataset assistant handles common metric questions.
+- **Power BI:** original `.pbix` report supplied with the project is included under `reports/`.
+- **SQL practice:** sample business analysis queries in `sql/analysis_queries.sql`.
 
-## Run Locally
-1. Clone this repository.
-2. Install dependencies with: `pip install -r requirements.txt`
-3. Start the dashboard with: `streamlit run app.py`
+## Dataset
 
-## Enable the AI Assistant
-The analytics dashboard can be used without an API key. To enable AI-generated business summaries, create a Gemini API key in Google AI Studio and add it to your environment as `GEMINI_API_KEY`. On Streamlit Community Cloud, add it under App settings → Secrets using:
+`data/supply_chain_inventory.xlsx` is the original `.xlsx` dataset. The app reads the Excel workbook directly; it is not converted to CSV. Main source sheet: `supply_chain_inventory_dataset_`.
 
-`GEMINI_API_KEY = "your_api_key"`
+The source contains 15,000 rows and 18 columns. It includes product, supplier, order/delivery date, stock, reorder level, units sold, costs/prices, warehouse, shipping duration, revenue, profit, inventory status, delivery status and movement.
 
-Keep API keys private. Do not commit secrets or paste them into source files.
+## Run locally
 
-## Tools & Technologies
-Python · Pandas · Streamlit · SQL · Power BI · Google Gemini API (optional)
+```bash
+git clone https://github.com/YOUR_USERNAME/AI-Powered-Supply-Chain-Inventory-Intelligence.git
+cd AI-Powered-Supply-Chain-Inventory-Intelligence
+python -m venv .venv
+# Windows: .venv\\Scripts\\activate
+# macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+streamlit run app.py
+```
 
-## Notes
-Numerical analysis is based on the included Excel dataset. AI-generated explanations are optional and should be reviewed alongside the underlying figures before operational use.
+## Enable Gemini GenAI (optional)
 
-## Author
-Manasa Kannemoni
+1. Create an API key in Google AI Studio.
+2. Set `GEMINI_API_KEY` in your environment, or enter it in the app sidebar for the current session.
+3. On Streamlit Community Cloud, open **App settings → Secrets** and add:
+
+```toml
+GEMINI_API_KEY = "your_api_key_here"
+```
+
+Never commit API keys or `.streamlit/secrets.toml` to GitHub. The app continues to provide calculated dashboard metrics and rule-based answers without a key.
+
+## Deploy on Streamlit Community Cloud
+
+1. Push this repository to GitHub.
+2. In Streamlit Community Cloud, create an app from the repository.
+3. Set the main file path to `app.py`.
+4. Add the optional `GEMINI_API_KEY` secret as described above.
+
+## Validated source-data checks
+
+The supplied workbook was inspected before app development:
+
+- 15,000 rows in the main data sheet; no duplicate rows or missing values in that sheet.
+- Total units sold: **2,222,508**.
+- Total revenue: **₹3,076,312,144**.
+- Total profit: **₹612,924,204**.
+- Delayed delivery status: **4,502 records**.
+- Out-of-stock status: **32 records**.
+- Average shipping time: **5.50 days**.
+- Supplier E has the highest delayed-order rate in the full dataset (about 30.9%).
+
+These are dataset summaries, not claims about a real company's live operations. Values in the dashboard change with filters.
+
+## Important analytical limitations
+
+- The source has a `Delayed`/`On Time` label but no promised delivery date; the app does not calculate lateness against an SLA.
+- The demand outlook is a simple linear extrapolation of 24 months of monthly sales, not a validated predictive ML model.
+- GenAI answers are constrained to calculated context supplied by the selected dashboard filters. Verify operational decisions with source systems before acting.
+
+## Project files
+
+```text
+app.py
+src/analytics.py
+src/ai_assistant.py
+data/supply_chain_inventory.xlsx
+docs/mentor_project_brief.docx
+reports/Supply_Chain_Inventory_Dashboard.pbix
+sql/analysis_queries.sql
+tests/test_analytics.py
+requirements.txt
+```
+
+## Tech stack
+
+Python, Pandas, Excel, Streamlit, Plotly, SQL, Gemini GenAI, Power BI.
