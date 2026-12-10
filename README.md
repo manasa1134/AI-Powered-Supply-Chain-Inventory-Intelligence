@@ -6,7 +6,7 @@
 
 The interactive dashboard is hosted on Streamlit Community Cloud.
 
-An end-to-end data analytics portfolio project built from a mentor-provided Excel dataset containing 15,000 supply-chain records. It combines an interactive Streamlit dashboard, inventory and supplier analytics, an exploratory demand trend projection, and an optional Gemini-powered GenAI business analyst.
+An end-to-end data analytics portfolio project built from a mentor-provided Excel dataset containing 15,000 supply-chain records. It combines an interactive Streamlit dashboard, inventory and supplier analytics, an exploratory demand trend projection, and interactive supply-chain analytics and an exploratory demand trend projection.
 
 ## Features
 
@@ -15,7 +15,6 @@ An end-to-end data analytics portfolio project built from a mentor-provided Exce
 - **Supplier performance:** delayed-order counts, delay rate and average shipping time.
 - **Product profitability:** top products by units sold and profit.
 - **Demand outlook:** six-month linear trend extrapolation from monthly historical sales. This is exploratory, not a validated ML model.
-- **AI Supply Chain Copilot:** dataset-grounded Q&A and generated business insights using Gemini when `GEMINI_API_KEY` is configured. Without a key, a transparent rule-based dataset assistant handles common metric questions.
 - **Power BI:** original `.pbix` report supplied with the project is included under repository root.
 - **SQL practice:** sample business analysis queries in `analysis_queries.sql`.
 
@@ -36,18 +35,6 @@ python -m venv .venv
 pip install -r requirements.txt
 streamlit run app.py
 ```
-
-## Enable Gemini GenAI (optional)
-
-1. Create an API key in Google AI Studio.
-2. Set `GEMINI_API_KEY` in your environment, or enter it in the app sidebar for the current session.
-3. On Streamlit Community Cloud, open **App settings → Secrets** and add:
-
-```toml
-GEMINI_API_KEY = "your_api_key_here"
-```
-
-Never commit API keys or `.streamlit/secrets.toml` to GitHub. The app continues to provide calculated dashboard metrics and rule-based answers without a key.
 
 ## Deploy on Streamlit Community Cloud
 
@@ -86,7 +73,6 @@ The files are currently stored in the repository root:
 ```text
 app.py
 analytics.py
-ai_assistant.py
 supply_chain_inventory.xlsx
 Supply_Chain_Inventory_Dashboard.pbix
 mentor_project_brief.docx
@@ -101,4 +87,4 @@ README.md
 
 ## Tech stack
 
-Python, Pandas, Excel, Streamlit, Plotly, SQL, Gemini GenAI, Power BI.
+Python, Pandas, Excel, Streamlit, Plotly, SQL, Power BI.
