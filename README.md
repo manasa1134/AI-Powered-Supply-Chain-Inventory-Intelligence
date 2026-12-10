@@ -6,7 +6,7 @@
 
 The interactive dashboard is hosted on Streamlit Community Cloud.
 
-An end-to-end data analytics portfolio project built from a mentor-provided Excel dataset containing 15,000 supply-chain records. It combines an interactive Streamlit dashboard, inventory and supplier analytics, and an exploratory demand trend projection.
+An end-to-end data analytics portfolio project built from a mentor-provided Excel dataset containing 15,000 supply-chain records. It combines an interactive Streamlit dashboard, inventory and supplier analytics, and a six-month seasonal demand prediction and prioritized improvement recommendations.
 
 ## Features
 
