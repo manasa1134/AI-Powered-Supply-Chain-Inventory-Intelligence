@@ -93,8 +93,8 @@ def monthly_demand_forecast(df: pd.DataFrame, periods: int = 6) -> pd.DataFrame:
         previous_mean = float(previous.mean())
         growth = recent_mean / previous_mean if previous_mean > 0 else 1.0
         growth = min(1.30, max(0.70, growth))
-        seasonal_base = monthly.iloc[-12:-12 + periods].to_numpy(dtype=float)
-        values = [max(0.0, float(v * growth)) for v in seasonal_base]
+        seasonal_base = monthly.iloc[-12:].to_numpy(dtype=float)
+        values = [max(0.0, float(seasonal_base[i % 12] * growth)) for i in range(periods)]
         method = "Seasonal baseline + recent trend adjustment"
     else:
         import numpy as np
