@@ -6,8 +6,8 @@ import plotly.express as px
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
-from src.analytics import load_data, filter_data, calculate_kpis, supplier_summary, inventory_summary, monthly_demand_forecast
-from src.ai_assistant import answer_question, generate_insights
+from analytics import load_data, filter_data, calculate_kpis, supplier_summary, inventory_summary, monthly_demand_forecast
+from ai_assistant import answer_question, generate_insights
 
 st.set_page_config(page_title="Supply Chain Inventory Intelligence", page_icon="📦", layout="wide")
 st.markdown("""<style>
@@ -18,7 +18,7 @@ st.markdown("""<style>
 
 @st.cache_data
 def get_data():
-    return load_data(str(ROOT / "data" / "supply_chain_inventory.xlsx"))
+    return load_data(str(ROOT / "supply_chain_inventory.xlsx"))
 
 st.title("📦 Supply Chain & Inventory Intelligence")
 st.caption("Interactive analytics • Inventory risk monitoring • Supplier insights • Optional Gemini GenAI copilot")
