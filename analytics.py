@@ -67,16 +67,105 @@ def inventory_summary(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def monthly_demand_forecast(df: pd.DataFrame, periods: int = 6) -> pd.DataFrame:
-    """Exploratory linear trend projection from monthly historical unit sales."""
-    monthly = (df.set_index("Order_Date").resample("MS")["Units_Sold"].sum().reset_index())
-    if len(monthly) < 3:
-        return pd.DataFrame(columns=["Month", "Forecast_Units"])
-    x = pd.Series(range(len(monthly)), dtype=float)
-    slope, intercept = __import__("numpy").polyfit(x, monthly["Units_Sold"].astype(float), 1)
-    future_x = range(len(monthly), len(monthly) + periods)
-    future_dates = pd.date_range(monthly["Order_Date"].max() + pd.offsets.MonthBegin(1), periods=periods, freq="MS")
-    values = [max(0, float(intercept + slope * i)) for i in future_x]
-    return pd.DataFrame({"Month": future_dates, "Forecast_Units": values})
+    """
+    Seasonal demand estimate.
+    With at least 12 months, reuse the matching months from the previous year
+    and adjust them by the recent six-month level change (capped to +/- 30%).
+    Shorter histories fall back to a simple linear trend and are labelled clearly.
+    """
+    monthly = (df.dropna(subset=["Order_Date"])
+                 .set_index("Order_Date")["Units_Sold"]
+                 .resample("MS").sum()
+                 .asfreq("MS", fill_value=0)
+                 .astype(float))
+    if len(monthly) < 3 or periods < 1:
+        return pd.DataFrame(columns=["Month", "Forecast_Units", "Forecast_Method"])
+
+    future_dates = pd.date_range(
+        monthly.index.max() + pd.offsets.MonthBegin(1),
+        periods=periods, freq="MS"
+    )
+
+    if len(monthly) >= 12 and periods <= 12:
+        recent = monthly.iloc[-6:]
+        previous = monthly.iloc[-12:-6]
+        recent_mean = float(recent.mean())
+        previous_mean = float(previous.mean())
+        growth = recent_mean / previous_mean if previous_mean > 0 else 1.0
+        growth = min(1.30, max(0.70, growth))
+        seasonal_base = monthly.iloc[-12:-12 + periods].to_numpy(dtype=float)
+        values = [max(0.0, float(v * growth)) for v in seasonal_base]
+        method = "Seasonal baseline + recent trend adjustment"
+    else:
+        import numpy as np
+        x = np.arange(len(monthly), dtype=float)
+        slope, intercept = np.polyfit(x, monthly.to_numpy(dtype=float), 1)
+        future_x = range(len(monthly), len(monthly) + periods)
+        values = [max(0.0, float(intercept + slope * i)) for i in future_x]
+        method = "Linear trend fallback (limited history)"
+
+    return pd.DataFrame({
+        "Month": future_dates,
+        "Forecast_Units": values,
+        "Forecast_Method": method
+    })
+
+
+def improvement_recommendations(df: pd.DataFrame) -> pd.DataFrame:
+    """Create transparent, rule-based actions from the currently filtered data."""
+    k = calculate_kpis(df)
+    actions = []
+
+    if k["out_of_stock"] > 0:
+        actions.append({
+            "Priority": "High",
+            "Area": "Stock availability",
+            "Finding": f'{k["out_of_stock"]:,} out-of-stock records in the selected data.',
+            "Recommended action": "Review affected SKUs first; confirm replenishment quantities and supplier lead times before placing orders."
+        })
+    if k["understock"] > 0:
+        actions.append({
+            "Priority": "High",
+            "Area": "Reorder planning",
+            "Finding": f'{k["understock"]:,} understock records in the selected data.',
+            "Recommended action": "Review reorder points for understocked items and prioritize products with the largest gap to their reorder level."
+        })
+    if k["overstock"] > 0:
+        actions.append({
+            "Priority": "Medium",
+            "Area": "Excess inventory",
+            "Finding": f'{k["overstock"]:,} overstock records in the selected data.',
+            "Recommended action": "Review slow-moving and excess-stock items before replenishing; consider stock transfers where warehouse demand supports them."
+        })
+
+    suppliers = supplier_summary(df)
+    if not suppliers.empty:
+        worst = suppliers.iloc[0]
+        priority = "High" if float(worst["Delay_Rate"]) >= 20 else "Medium"
+        actions.append({
+            "Priority": priority,
+            "Area": "Supplier reliability",
+            "Finding": f'{worst["Supplier_Name"]} has the highest delay rate ({worst["Delay_Rate"]:.1f}%) across {int(worst["Orders"]):,} orders.',
+            "Recommended action": "Review the supplier's delayed orders, discuss root causes and agree measurable delivery follow-up actions."
+        })
+
+    if k["delay_rate"] > 0:
+        actions.append({
+            "Priority": "Medium",
+            "Area": "Delivery performance",
+            "Finding": f'{k["delayed"]:,} delayed records ({k["delay_rate"]:.1f}% of selected records).',
+            "Recommended action": "Track delay rate by supplier and warehouse each month; investigate recurring patterns before changing supplier allocation."
+        })
+
+    if not actions:
+        actions.append({
+            "Priority": "Low",
+            "Area": "Continuous monitoring",
+            "Finding": "No stockout, understock, overstock or delayed-delivery records were found in the current selection.",
+            "Recommended action": "Continue monitoring inventory status, demand trends and supplier delivery performance as new data becomes available."
+        })
+
+    return pd.DataFrame(actions)
 
 
 def build_business_context(df: pd.DataFrame) -> dict:
