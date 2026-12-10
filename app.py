@@ -3,6 +3,7 @@ import sys
 import streamlit as st
 import pandas as pd
 import plotly.express as px
+import plotly.graph_objects as go
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
@@ -149,10 +150,38 @@ with tabs[3]:
         hist["Type"]="Historical"
         fc = forecast.rename(columns={"Forecast_Units":"Units"})
         fc["Type"]="Trend projection"
-        plot = pd.concat([hist[["Month","Units","Type"]],fc[["Month","Units","Type"]]],ignore_index=True)
-        st.plotly_chart(px.line(plot,x="Month",y="Units",color="Type",markers=True),use_container_width=True)
-        st.dataframe(fc[["Month","Units"]].round(0),use_container_width=True,hide_index=True)
-        st.warning("This is a simple linear trend extrapolation from historical monthly sales, not a validated machine-learning forecast. Use it as an exploratory planning signal only.")
+        # Keep actual history and the exploratory projection visually distinct.
+        fig = go.Figure()
+        fig.add_trace(go.Scatter(
+            x=hist["Month"], y=hist["Units"], name="Historical actuals",
+            mode="lines+markers",
+            line=dict(color="#2563EB", width=3),
+            marker=dict(size=6, color="#2563EB"),
+            hovertemplate="%{x|%b %Y}<br>Actual units: %{y:,.0f}<extra></extra>"
+        ))
+        fig.add_trace(go.Scatter(
+            x=fc["Month"], y=fc["Units"], name="Trend projection (not actual)",
+            mode="lines",
+            line=dict(color="#D97706", width=3, dash="dash"),
+            hovertemplate="%{x|%b %Y}<br>Projected units: %{y:,.0f}<extra></extra>"
+        ))
+        fig.add_vline(
+            x=fc["Month"].min(), line_width=1.5, line_dash="dot",
+            line_color="#9CA3AF",
+            annotation_text="Projection starts",
+            annotation_position="top"
+        )
+        fig.update_layout(
+            title="Monthly units sold: actual history vs. exploratory projection",
+            xaxis_title="Month", yaxis_title="Units sold",
+            legend_title="Series", hovermode="x unified",
+            margin=dict(l=15, r=20, t=65, b=15)
+        )
+        fig.update_yaxes(rangemode="tozero", tickformat=",")
+        st.plotly_chart(fig, use_container_width=True)
+        st.caption("Blue solid line = recorded sales. Amber dashed line = simple trend estimate for future months; it is not observed sales or a validated ML forecast.")
+        st.dataframe(fc[["Month","Units"]].rename(columns={"Units":"Projected Units"}).round(0),use_container_width=True,hide_index=True)
+        st.warning("Planning note: this is a simple linear trend extrapolation from historical monthly sales, not a validated machine-learning forecast. Treat it as an indicative scenario, not a committed demand plan.")
     else:
         st.info("Not enough monthly history for a trend projection.")
 
