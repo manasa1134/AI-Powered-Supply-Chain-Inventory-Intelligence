@@ -8,7 +8,6 @@ import plotly.graph_objects as go
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 from analytics import load_data, filter_data, calculate_kpis, supplier_summary, inventory_summary, monthly_demand_forecast
-from ai_assistant import answer_question, generate_insights
 
 st.set_page_config(page_title="Supply Chain Inventory Intelligence", page_icon="📦", layout="wide")
 st.markdown("""<style>
@@ -22,7 +21,7 @@ def get_data():
     return load_data(str(ROOT / "supply_chain_inventory.xlsx"))
 
 st.title("📦 Supply Chain & Inventory Intelligence")
-st.caption("Interactive analytics • Inventory risk monitoring • Supplier insights • Optional Gemini GenAI copilot")
+st.caption("Interactive analytics • Inventory risk monitoring • Supplier insights • Demand trend analysis")
 try:
     raw = get_data()
 except Exception as exc:
@@ -36,16 +35,6 @@ with st.sidebar:
     categories = st.multiselect("Category", sorted(raw.Category.dropna().unique()))
     suppliers = st.multiselect("Supplier", sorted(raw.Supplier_Name.dropna().unique()))
     warehouses = st.multiselect("Warehouse", sorted(raw.Warehouse_Location.dropna().unique()))
-    st.divider()
-    st.subheader("GenAI configuration")
-    try:
-        api_key = st.secrets.get("GEMINI_API_KEY", "")
-    except Exception:
-        api_key = ""
-    if api_key:
-        st.success("Gemini GenAI is configured.")
-    else:
-        st.info("Add GEMINI_API_KEY in Manage app → Settings → Secrets to enable free-form GenAI. Dataset-based answers work without a key.")
 
 if isinstance(date_range, tuple) and len(date_range) == 2:
     start_date, end_date = date_range
@@ -65,7 +54,7 @@ m4.metric("Delayed Deliveries", f"{k['delayed']:,}", f"{k['delay_rate']:.1f}%")
 m5.metric("Avg. Shipping", f"{k['avg_shipping_days']:.2f} days")
 st.caption(f"Showing {k['records']:,} records from {start_date} to {end_date}.")
 
-tabs = st.tabs(["Overview", "Inventory Intelligence", "Supplier & Delivery", "Demand Outlook", "AI Supply Chain Copilot", "Data Preview"])
+tabs = st.tabs(["Overview", "Inventory Intelligence", "Supplier & Delivery", "Demand Outlook", "Data Preview"])
 with tabs[0]:
     c1,c2 = st.columns(2)
     monthly = filtered.set_index("Order_Date").resample("MS").agg(Revenue=("Revenue","sum"), Profit=("Total_Profit","sum")).reset_index()
@@ -186,32 +175,9 @@ with tabs[3]:
         st.info("Not enough monthly history for a trend projection.")
 
 with tabs[4]:
-    st.subheader("Ask your Supply Chain Data Analyst")
-    st.write("Ask questions about stock, reorder levels, supplier delays, revenue, profit, product movement or delivery performance.")
-    if "chat_history" not in st.session_state: st.session_state.chat_history=[]
-    for item in st.session_state.chat_history:
-        with st.chat_message(item["role"]): st.markdown(item["content"])
-    prompt = st.chat_input("Example: Which supplier has the highest delay rate?")
-    if prompt:
-        st.session_state.chat_history.append({"role":"user","content":prompt})
-        answer, mode = answer_question(prompt,filtered,api_key=api_key or None)
-        st.session_state.chat_history.append({"role":"assistant","content":f"{answer}\n\n_Source: {mode}_"})
-        st.rerun()
-    st.divider()
-    st.subheader("AI-generated business insights")
-    if st.button("Generate supply chain insights", type="primary"):
-        with st.spinner("Analyzing the selected data..."):
-            insight, mode = generate_insights(filtered,api_key=api_key or None)
-        st.session_state["latest_insight"]=(insight,mode)
-    if "latest_insight" in st.session_state:
-        insight,mode=st.session_state["latest_insight"]
-        st.markdown(insight)
-        st.caption(f"{mode} • Based on current filters")
-
-with tabs[5]:
     st.subheader("Filtered source data")
     st.dataframe(filtered,use_container_width=True,hide_index=True)
     st.download_button("Download filtered Excel data as CSV",filtered.to_csv(index=False).encode("utf-8"),"filtered_supply_chain_data.csv","text/csv")
 
 st.divider()
-st.caption("Portfolio project • Excel dataset (15,000 source records) • Power BI report included in repository • GenAI requires a Gemini API key")
+st.caption("Portfolio project • Excel dataset (15,000 source records) • Power BI report included in repository")
