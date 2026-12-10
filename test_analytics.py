@@ -20,7 +20,7 @@ def test_supplier_summary():
 
 
 def test_forecast():
-    df = load_data(str(Path(__file__).resolve().parents[1] / "data" / "supply_chain_inventory.xlsx"))
+    df = load_data(str(Path(__file__).resolve().parent / "supply_chain_inventory.xlsx"))
     forecast = monthly_demand_forecast(df, 6)
     assert len(forecast) == 6
     assert (forecast["Forecast_Units"] >= 0).all()
